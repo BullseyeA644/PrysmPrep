@@ -1,0 +1,23 @@
+question,subject,year,marks,source,page
+Explain the spiral model with a neat diagram.,Software Engineering,2022,5,Demo Software Engineering Paper 2022,2
+Explain the spiral model with a suitable diagram.,Software Engineering,2023,5,Demo Software Engineering Paper 2023,3
+Describe the phases of the spiral model.,Software Engineering,2024,10,Demo Software Engineering Paper 2024,4
+Differentiate verification and validation.,Software Engineering,2022,5,Demo Software Engineering Paper 2022,3
+Distinguish verification from validation in software testing.,Software Engineering,2024,5,Demo Software Engineering Paper 2024,2
+Explain cohesion and coupling with examples.,Software Engineering,2021,5,Demo Software Engineering Paper 2021,4
+What is software cohesion? Explain its types.,Software Engineering,2025,10,Demo Software Engineering Paper 2025,5
+Explain the software development life cycle.,Software Engineering,2023,10,Demo Software Engineering Paper 2023,1
+What is the waterfall model? State its limitations.,Software Engineering,2025,5,Demo Software Engineering Paper 2025,2
+Explain direct mapping in cache memory.,Computer Architecture,2022,5,Demo Computer Architecture Paper 2022,3
+Explain the direct mapping technique of cache memory.,Computer Architecture,2024,5,Demo Computer Architecture Paper 2024,4
+Compare RISC and CISC architectures.,Computer Architecture,2023,5,Demo Computer Architecture Paper 2023,2
+Differentiate between RISC and CISC processors.,Computer Architecture,2025,5,Demo Computer Architecture Paper 2025,3
+Explain instruction pipelining and its hazards.,Computer Architecture,2022,10,Demo Computer Architecture Paper 2022,5
+What is instruction pipelining? Explain pipeline hazards.,Computer Architecture,2024,10,Demo Computer Architecture Paper 2024,6
+Describe cache memory and explain its importance.,Computer Architecture,2021,5,Demo Computer Architecture Paper 2021,2
+Explain graceful degradation in fault tolerant systems.,Fault Tolerant Systems,2023,5,Demo Fault Tolerance Paper 2023,2
+What is graceful degradation? Explain its importance.,Fault Tolerant Systems,2024,5,Demo Fault Tolerance Paper 2024,3
+Derive the reliability expression for an M-out-of-N system.,Fault Tolerant Systems,2022,10,Demo Fault Tolerance Paper 2022,4
+Calculate the reliability of a two-out-of-three system.,Fault Tolerant Systems,2025,10,Demo Fault Tolerance Paper 2025,5
+Explain fault detection and isolation.,Fault Tolerant Systems,2021,5,Demo Fault Tolerance Paper 2021,3
+Describe the role of redundancy in fault tolerant systems.,Fault Tolerant Systems,2024,5,Demo Fault Tolerance Paper 2024,4
