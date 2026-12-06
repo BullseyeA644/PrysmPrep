@@ -9,7 +9,8 @@ INDEX_PATH = STORAGE_DIR / "faiss.index"
 DEMO_CSV_PATH = BASE_DIR / "data" / "demo_question_bank.csv"
 
 DEFAULT_EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L6-v2"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_CHUNK_SIZE = 1000
 DEFAULT_CHUNK_OVERLAP = 150
 

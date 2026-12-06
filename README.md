@@ -16,11 +16,13 @@ The first release focuses on a small, understandable RAG pipeline. It uses direc
 - Ask questions using retrieval-augmented generation with Gemini.
 - Use retrieval-only mode without an API key.
 - Filter retrieval by subject and year.
+- Rerank eligible FAISS candidates in Ask Prysm with `cross-encoder/ms-marco-MiniLM-L6-v2`. The reranker downloads on first use and can be switched off.
 - Extract question-like lines from PDFs using simple heuristics.
 - Import a structured CSV question bank.
 - Browse and export extracted questions.
 - Detect semantically similar questions that appear in multiple years.
 - Show source file and page references.
+- Compare embedding retrieval and reranking on labeled queries, with optional human review of Gemini answers.
 
 ## Technology
 
@@ -31,6 +33,7 @@ The first release focuses on a small, understandable RAG pipeline. It uses direc
 | Chunking | Custom Python |
 | Embeddings | Sentence Transformers, `all-MiniLM-L6-v2` |
 | Vector index | FAISS CPU |
+| Reranking | Sentence Transformers CrossEncoder, `ms-marco-MiniLM-L6-v2` |
 | Answer generation | Google Gemini API |
 | Data storage | Local JSON and FAISS files |
 
@@ -145,6 +148,9 @@ User question -> query embedding
 Similarity search + subject/year filters
     |
     v
+CrossEncoder reranking
+    |
+    v
 Retrieved source passages
     |
     v
@@ -191,6 +197,26 @@ PrysmPrep/
 - The first release rebuilds the FAISS index after ingestion. Incremental indexing is a future improvement.
 - The sample CSV contains invented practice examples, not official past-paper questions.
 
+## Evaluate retrieval and answers
+
+Run a comparison on the five labeled demo queries. The command builds a separate in-memory index.
+
+```bash
+python -m src.evaluate --top-k 2
+python -m src.evaluate --top-k 2 --embedding-only
+```
+
+The JSON report includes retrieved chunk IDs and per-query precision and recall, averaged equally across queries. Precision is the share of returned chunks labeled relevant. Recall is the share of all labeled relevant chunks returned. The demo queries test locating exam questions in the fictional question bank.
+
+For your own papers, label representative queries against `storage/chunks.json` using a JSON array of cases. Each case has a `query` and a `relevant_ids` array of chunk IDs. Include optional `subject` and integer `year` fields when evaluating filtered search. Use the same corpus, labels, and `--top-k` to compare runs.
+
+```bash
+python -m src.evaluate --chunks storage/chunks.json --cases benchmark.json --top-k 5
+python -m src.evaluate --chunks storage/chunks.json --cases benchmark.json --top-k 5 --review-answers
+```
+
+With `--review-answers` and a configured Gemini key, the command sends each query and its retrieved passages to Gemini. Review the passages and answer together and rate faithfulness to cited evidence, relevance of the retrieved context, and relevance of the answer on a 0/0.5/1 scale. The report includes each rating and its mean per retrieval mode. For concept explanations, include sources containing explanations, such as worked solutions or marking schemes.
+
 ## Run tests
 
 ```bash
@@ -209,5 +235,4 @@ Uploaded files, extracted text, question records, and the FAISS index are stored
 3. Add exact duplicate detection alongside semantic similarity.
 4. Add a topic-frequency dashboard.
 5. Add conversational query rewriting.
-6. Add answer-quality and retrieval evaluation.
-7. Add user accounts and a database only if multi-user deployment is needed.
+6. Add user accounts and a database only if multi-user deployment is needed.

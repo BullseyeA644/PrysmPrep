@@ -1,0 +1,26 @@
+[
+  {
+    "query": "Which papers asked about the spiral development process?",
+    "relevant_rows": [1, 2, 3]
+  },
+  {
+    "query": "Find exam prompts contrasting validation with verification.",
+    "subject": "Software Engineering",
+    "relevant_rows": [4, 5]
+  },
+  {
+    "query": "Which papers cover the differences between reduced and complex instruction sets?",
+    "subject": "Computer Architecture",
+    "relevant_rows": [12, 13]
+  },
+  {
+    "query": "Find 2024 questions about pipeline hazards.",
+    "year": 2024,
+    "relevant_rows": [15]
+  },
+  {
+    "query": "Which fault tolerance papers ask about graceful degradation?",
+    "subject": "Fault Tolerant Systems",
+    "relevant_rows": [17, 18]
+  }
+]

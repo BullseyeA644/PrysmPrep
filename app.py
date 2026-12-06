@@ -15,6 +15,7 @@ from src.analytics import find_repeated_questions
 from src.config import (
     DEFAULT_EMBEDDING_MODEL,
     DEFAULT_GEMINI_MODEL,
+    DEFAULT_RERANKER_MODEL,
     DEMO_CSV_PATH,
     ensure_storage,
 )
@@ -51,13 +52,6 @@ st.markdown(
         border-radius: 14px;
         background: rgba(130,130,160,.045);
       }
-      .source-chip {
-        border: 1px solid rgba(130,130,160,.25);
-        border-radius: 10px;
-        padding: .65rem .8rem;
-        margin: .35rem 0;
-        font-size: .9rem;
-      }
     </style>
     """,
     unsafe_allow_html=True,
@@ -70,6 +64,12 @@ ensure_storage()
 def get_embedding_model():
     from sentence_transformers import SentenceTransformer
     return SentenceTransformer(DEFAULT_EMBEDDING_MODEL)
+
+
+@st.cache_resource(show_spinner="Loading the reranking model...")
+def get_reranker():
+    from sentence_transformers import CrossEncoder
+    return CrossEncoder(DEFAULT_RERANKER_MODEL)
 
 
 def get_configured_api_key() -> str:
@@ -100,16 +100,13 @@ def show_sources(sources):
         return
     with st.expander("Sources used", expanded=False):
         for i, item in enumerate(sources, start=1):
-            filename = item.get("filename") or item.get("source") or "Unknown file"
+            filename = item.get("source") or item.get("filename") or "Unknown file"
             page = item.get("page")
             subject = item.get("subject") or "General"
             year = item.get("year") or "Year not set"
             location = f"Page {page}" if page else "Question-bank entry"
-            st.markdown(
-                f'<div class="source-chip"><b>[S{i}] {filename}</b><br>'
-                f'<span class="small-muted">{subject} · {year} · {location}</span></div>',
-                unsafe_allow_html=True,
-            )
+            st.text(f"[S{i}] {filename}\n{subject} · {year} · {location}")
+            st.text(item.get("text", ""))
 
 
 def render_overview(chunks, questions, documents):
@@ -322,6 +319,7 @@ def render_ask(chunks):
         year_filter = st.selectbox("Year", year_options)
     with f3:
         top_k = st.slider("Sources to retrieve", min_value=2, max_value=10, value=5)
+    use_reranker = st.toggle("Rerank sources", value=True)
 
     if not st.session_state.get("pyprysm_messages"):
         st.session_state.pyprysm_messages = []
@@ -339,6 +337,8 @@ def render_ask(chunks):
             st.markdown(message["content"])
             if message.get("api_error"):
                 st.error(message["api_error"])
+            if message.get("retrieval_note"):
+                st.info(message["retrieval_note"])
             if message.get("sources"):
                 show_sources(message["sources"])
 
@@ -353,22 +353,25 @@ def render_ask(chunks):
         st.session_state.pyprysm_messages.append({"role": "user", "content": prompt})
         model = get_embedding_model()
         index = load_index()
-        if index is None:
+        if index is None or index.ntotal != len(chunks):
             with st.spinner("Preparing the search index..."):
-                rebuild_index(chunks, model)
-                index = load_index()
+                index = rebuild_index(chunks, model)
 
         selected_subject = None if subject_filter == "All subjects" else subject_filter
         selected_year = None if year_filter == "All years" else int(year_filter)
-        results = search_chunks(
-            prompt,
-            model,
-            index,
-            chunks,
-            top_k=top_k,
-            subject=selected_subject,
-            year=selected_year,
-        )
+        filters = {"top_k": top_k, "subject": selected_subject, "year": selected_year}
+        retrieval_note = None
+        try:
+            results = search_chunks(
+                prompt, model, index, chunks,
+                reranker=get_reranker() if use_reranker else None,
+                **filters,
+            )
+        except Exception:
+            if not use_reranker:
+                raise
+            results = search_chunks(prompt, model, index, chunks, **filters)
+            retrieval_note = "Reranking was unavailable. Sources are ordered by embedding similarity."
 
         api_error = None
         if not results:
@@ -393,7 +396,8 @@ def render_ask(chunks):
                 answer = fallback_answer(results)
 
         st.session_state.pyprysm_messages.append(
-            {"role": "assistant", "content": answer, "sources": results, "api_error": api_error}
+            {"role": "assistant", "content": answer, "sources": results,
+             "api_error": api_error, "retrieval_note": retrieval_note}
         )
         st.rerun()
 

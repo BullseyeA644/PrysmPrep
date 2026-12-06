@@ -5,7 +5,7 @@ def fallback_answer(retrieved_chunks: list[dict]) -> str:
         "to turn retrieved context into a generated answer."
     ]
     for number, item in enumerate(retrieved_chunks, start=1):
-        filename = item.get("filename") or item.get("source") or "Unknown file"
+        filename = item.get("source") or item.get("filename") or "Unknown file"
         page = item.get("page")
         location = f", page {page}" if page else ""
         lines.append(
